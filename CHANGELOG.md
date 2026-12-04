@@ -1,3 +1,8 @@
+## ?.?.? - Unreleased
+
+* `okdata pubs create-client` now says when keys can be created for a new
+  client, if the team isn't pre-approved for the client scope(s).
+
 ## 7.0.0 - 2026-11-13
 
 * Added support for Python 3.15.

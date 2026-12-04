@@ -123,7 +123,21 @@ Options:{BASE_COMMAND_OPTIONS}
                 env,
             )
         client_name = response["client_name"]
-        self.print(f"""
+        keys_allowed_from = response.get("keys_allowed_from")
+
+        if keys_allowed_from:
+            time = datetime.fromisoformat(keys_allowed_from).astimezone()
+            self.print(f"""
+Done! Created a new client '{client_name}'.
+
+Your team isn't pre-approved for this client, so keys can't be created for it
+until {time:%Y-%m-%d %H:%M}. After that, you can create a key by running:
+
+  okdata pubs create-key
+
+Contact {MAINTAINER} to get your team pre-approved.""")
+        else:
+            self.print(f"""
 Done! Created a new client '{client_name}'.
 You may now go ahead and create a key for it by running:
 
