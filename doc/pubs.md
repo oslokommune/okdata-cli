@@ -39,6 +39,11 @@ Example values from the wizard:
 
 ![Example values from the wizard](img/pubs-wizard.png)
 
+If your team isn't pre-approved for the client you're creating, keys can't be
+created for it until a waiting period of 24 hours has passed, not counting
+weekends and public holidays. The wizard tells you when the waiting period ends.
+Contact Dataspeilet to get your team pre-approved.
+
 ## Listing clients
 
 Use the following command to display a table of all of your clients:
