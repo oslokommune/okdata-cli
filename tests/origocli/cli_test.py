@@ -4,7 +4,8 @@ import sys
 import pytest
 from okdata.sdk import SDK
 from okdata.sdk.exceptions import ApiAuthenticateError
-from requests.models import Response
+from requests.exceptions import ConnectTimeout, ReadTimeout
+from requests.models import Request, Response
 
 from okdata.cli.__main__ import get_command_class, main
 from okdata.cli.command import _format_error_message
@@ -14,6 +15,7 @@ bad_request_response_body = {
     "message": "Validation error",
     "errors": ["wtf you trying to do?"],
 }
+timeout_url = "https://example.org/clients"
 
 
 def test_get_command_class():
@@ -41,6 +43,37 @@ def test_main_auth_error(auth_failed, capsys):
     main()
     captured = capsys.readouterr().out.strip("\n")
     assert "An error occurred (ApiAuthenticateError)" in captured
+
+
+def test_main_connect_timeout(raise_timeout, capsys):
+    raise_timeout(ConnectTimeout)
+    sys.argv = ["okdata", "pubs", "create-client"]
+    main()
+    captured = capsys.readouterr().out
+    assert f"Connection to '{timeout_url}' timed out" in captured
+    assert "Please try again" in captured
+
+
+def test_main_read_timeout(raise_timeout, capsys):
+    raise_timeout(ReadTimeout)
+    sys.argv = ["okdata", "pubs", "create-client"]
+    main()
+    captured = capsys.readouterr().out
+    assert f"The request to '{timeout_url}' timed out" in captured
+    assert "Please try again" not in captured
+
+
+@pytest.fixture()
+def raise_timeout(monkeypatch):
+    def _raise_timeout(exception_class):
+        def timeout(self):
+            raise exception_class(request=Request("POST", timeout_url))
+
+        monkeypatch.setattr(PubsCommand, "create_client", timeout)
+
+    # Never log in for real.
+    monkeypatch.setattr(SDK, "login", lambda self: None)
+    return _raise_timeout
 
 
 @pytest.fixture()

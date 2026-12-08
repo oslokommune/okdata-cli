@@ -20,7 +20,7 @@ idna==3.20
     # via requests
 jwcrypto==1.6.1
     # via python-keycloak
-okdata-sdk==5.0.0
+okdata-sdk==5.1.0
     # via okdata-cli (setup.py)
 packaging==26.3
     # via deprecation

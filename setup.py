@@ -17,7 +17,7 @@ setuptools.setup(
     package_data={"okdata.cli": ["data/output-format/*"]},
     install_requires=[
         "docopt",
-        "okdata-sdk>=5,<6",
+        "okdata-sdk>=5.1,<6",
         "PrettyTable",
         # TODO: Upgrade to questionary 2.x.
         "questionary>=1.10.0,<2.0.0",
