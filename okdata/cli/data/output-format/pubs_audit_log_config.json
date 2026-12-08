@@ -18,5 +18,9 @@
   "Key ID": {
     "name": "Key ID",
     "key": "key_id"
+  },
+  "Changes": {
+    "name": "Changes",
+    "key": "changes"
   }
 }

@@ -8,13 +8,21 @@ from okdata.sdk.team.client import TeamClient
 from okdata.cli import MAINTAINER
 from okdata.cli.command import BASE_COMMAND_OPTIONS, BaseCommand, confirm_to_continue
 from okdata.cli.commands.pubs.clients import ProvidersClient, PubsClient, ScopesClient
-from okdata.cli.commands.pubs.questions import NoClientsError, NoKeysError, client_types
+from okdata.cli.commands.pubs.questions import (
+    NoClientsError,
+    NoKeysError,
+    client_attributes,
+    client_types,
+    format_client_attribute,
+    is_uri_list,
+)
 from okdata.cli.commands.pubs.wizards import (
     audit_log_wizard,
     create_client_wizard,
     create_key_wizard,
     delete_client_wizard,
     delete_key_wizard,
+    edit_client_wizard,
     list_clients_wizard,
     list_keys_wizard,
 )
@@ -28,6 +36,7 @@ class PubsCommand(BaseCommand):
 Usage:
   okdata pubs create-client [options]
   okdata pubs list-clients [options]
+  okdata pubs edit-client [options]
   okdata pubs delete-client [options]
   okdata pubs create-key [options]
   okdata pubs list-keys [options]
@@ -37,6 +46,7 @@ Usage:
 Examples:
   okdata pubs create-client
   okdata pubs list-clients
+  okdata pubs edit-client
   okdata pubs delete-client
   okdata pubs create-key
   okdata pubs list-keys
@@ -66,6 +76,8 @@ Options:{BASE_COMMAND_OPTIONS}
             self.create_client()
         elif self.cmd("list-clients"):
             self.list_clients()
+        elif self.cmd("edit-client"):
+            self.edit_client()
         elif self.cmd("delete-client"):
             self.delete_client()
         elif self.cmd("create-key"):
@@ -152,6 +164,54 @@ You may now go ahead and create a key for it by running:
         out = create_output(self.opt("format"), "pubs_clients_config.json")
         out.add_rows(sorted(clients, key=itemgetter("client_name")))
         self.print(f"Clients in {env}:", out)
+
+    def edit_client(self):
+        try:
+            choices = edit_client_wizard(self.pubs_client)
+        except NoClientsError:
+            self.print("No ID-porten clients in the given environment.")
+            return
+
+        env = choices["env"]
+        client = choices["client"]
+        attribute = choices["attribute"]
+        remove = choices["remove"]
+        add = choices["add"]
+
+        if not (remove or add):
+            self.print("Nothing to update.")
+            return
+
+        confirm_to_continue(
+            "Will update {} for client '{}' [{}], removing (-) and adding (+):\n\n"
+            "{}\n".format(
+                client_attributes[attribute],
+                client["name"],
+                env,
+                "\n".join(
+                    [
+                        *[f"  - {uri}" for uri in remove],
+                        *[f"  + {uri}" for uri in add],
+                    ]
+                ),
+            )
+        )
+
+        self.print(f"Updating client '{client['name']}' [{env}]...")
+        updated_client = self.pubs_client.update_client(
+            choices["org"],
+            env,
+            client["id"],
+            {
+                attribute: (
+                    {"add": add, "remove": remove} if is_uri_list(attribute) else add[0]
+                )
+            },
+        )
+
+        self.print("\nDone! The client now has:\n")
+        for attr in client_attributes:
+            self.print("  " + format_client_attribute(updated_client, attr))
 
     def delete_client(self):
         try:

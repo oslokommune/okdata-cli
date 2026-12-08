@@ -13,6 +13,7 @@ Contents:
 * [Prerequisites](#prerequisites)
 * [Creating a client](#creating-a-client)
 * [Listing clients](#listing-clients)
+* [Editing a client](#editing-a-client)
 * [Deleting a client](#deleting-a-client)
 * [Creating a client key](#creating-a-client-key)
 * [Rotating a client key](#rotating-a-client-key)
@@ -51,6 +52,25 @@ Use the following command to display a table of all of your clients:
 ```sh
 okdata pubs list-clients
 ```
+
+## Editing a client
+
+The URIs of an ID-porten client can be changed after the client is created. The
+following command launches a step-by-step wizard for it:
+
+```sh
+okdata pubs edit-client
+```
+
+The wizard lists the client's current URIs. Select the one to edit and give it a
+new value. Redirect URIs and post logout redirect URIs are edited as
+comma-separated lists. Everything that isn't changed is left as it is.
+
+New URIs must be on a domain that the client already uses, or `localhost`. New
+paths and subdomains are fine, but a client can't be given URIs on a new
+domain. Contact Dataspeilet if your client needs a new one.
+
+Maskinporten clients can't be edited, and neither can the scopes of a client.
 
 ## Deleting a client
 
@@ -157,8 +177,8 @@ okdata pubs audit-log
 ```
 
 Audit logs contain the history of events related to clients, including their
-creation time, when keys are added and deleted, and the username of the user who
-performed each action.
+creation time, what's changed when they're updated, when keys are added and
+deleted, and the username of the user who performed each action.
 
 Note that audit logs for deleted clients can't be retrieved this way. Should
 that become necessary, please contact Dataspeilet.
