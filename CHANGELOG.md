@@ -2,6 +2,8 @@
 
 * `okdata pubs create-client` now says when keys can be created for a new
   client, if the team isn't pre-approved for the client scope(s).
+* Requests that time out while waiting for a response are no longer sent again.
+* The request timeout has been raised from 10 to 15 seconds.
 
 ## 7.0.0 - 2026-11-13
 

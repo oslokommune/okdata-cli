@@ -4,7 +4,7 @@ import sys
 
 from keycloak.exceptions import KeycloakGetError, KeycloakPostError
 from okdata.sdk.exceptions import ApiAuthenticateError
-from requests.exceptions import ConnectTimeout, RequestException
+from requests.exceptions import ConnectTimeout, ReadTimeout, RequestException
 
 from okdata.cli import MAINTAINER
 from okdata.cli.command import BaseCommand
@@ -39,6 +39,13 @@ def main():
             instance.print(
                 f"Connection to '{e.request.url}' timed out. Please try again, "
                 f"or contact {MAINTAINER} if the problem persists.",
+            )
+        except ReadTimeout as e:
+            instance.print(
+                f"The request to '{e.request.url}' timed out while waiting "
+                "for a response. It may still have been handled, so please "
+                "check the result before trying again, or contact "
+                f"{MAINTAINER} if the problem persists.",
             )
         except RequestException as e:
             if hasattr(e.response, "json"):
