@@ -1,7 +1,9 @@
 from okdata.cli.commands.pubs.questions import (
+    is_uri_list,
     q_aws_account,
     q_aws_region,
     q_client,
+    q_client_attribute,
     q_client_type,
     q_client_uri,
     q_delete_from_aws,
@@ -16,6 +18,8 @@ from okdata.cli.commands.pubs.questions import (
     q_provider,
     q_redirect_uris,
     q_scopes,
+    q_uri,
+    q_uris,
 )
 from okdata.cli.commands.teams.questions import q_team
 from okdata.cli.commands.wizard import run_questionnaire
@@ -55,6 +59,38 @@ def list_clients_wizard():
     return {
         "org": choices["org"],
         "env": choices["env"],
+    }
+
+
+def edit_client_wizard(pubs_client):
+    choices = run_questionnaire(
+        q_org(),
+        q_env(),
+        q_client(pubs_client, client_type="idporten"),
+        q_client_attribute(),
+        q_uris(),
+        q_uri(),
+    )
+    client = choices["client"]
+    attribute = choices["attribute"]
+
+    if is_uri_list(attribute):
+        uris = client.get(attribute) or []
+        remove = [uri for uri in uris if uri not in choices["uris"]]
+        add = [uri for uri in choices["uris"] if uri not in uris]
+    else:
+        uri = client.get(attribute)
+        changed = choices["uri"] != uri
+        remove = [uri] if changed and uri else []
+        add = [choices["uri"]] if changed else []
+
+    return {
+        "org": choices["org"],
+        "env": choices["env"],
+        "client": client,
+        "attribute": attribute,
+        "remove": remove,
+        "add": add,
     }
 
 

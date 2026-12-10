@@ -63,6 +63,11 @@ class PubsClient(SDK):
         log.info(f"Listing clients from: {url}")
         return self.get(url).json()
 
+    def update_client(self, org, env, client_id, changes):
+        url = f"{self.api_url}/clients/{env}/{client_id}"
+        log.info(f"Updating client: {url}")
+        return self.patch(url, data={**changes, "org": org}).json()
+
     def delete_client(self, org, env, client_id, aws_account, aws_region):
         url = f"{self.api_url}/clients/{env}/{client_id}/delete"
         log.info(f"Deleting client for: {url}")

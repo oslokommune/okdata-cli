@@ -15,6 +15,13 @@ client_types = {
     "maskinporten": "Maskinporten",
 }
 
+# The attributes of ID-porten clients that can be edited, with their titles.
+client_attributes = {
+    "redirect_uris": "Redirect URIs",
+    "post_logout_redirect_uris": "Post logout redirect URIs",
+    "frontchannel_logout_uri": "Frontchannel logout URI",
+}
+
 _organizations = [
     "dig",
 ]
@@ -156,9 +163,13 @@ def q_client_uri():
     }
 
 
-def q_client(pubs_client, allow_all=False):
+def q_client(pubs_client, allow_all=False, client_type=None):
     def _client_choices(org, env):
-        clients = pubs_client.get_clients(env, org)
+        clients = [
+            c
+            for c in pubs_client.get_clients(env, org)
+            if client_type in (None, c.get("integration_type"))
+        ]
 
         if not clients:
             raise NoClientsError
@@ -166,7 +177,7 @@ def q_client(pubs_client, allow_all=False):
         sorted_clients = sorted(clients, key=itemgetter("client_name"))
 
         def client(c):
-            return {"id": c["client_id"], "name": c["client_name"]}
+            return {**c, "id": c["client_id"], "name": c["client_name"]}
 
         return [
             Choice(f'{c["client_name"]} (ID: {c["client_id"]})', client(c))
@@ -183,6 +194,59 @@ def q_client(pubs_client, allow_all=False):
         "name": "client",
         "message": "Client",
         "choices": lambda x: _client_choices(x["org"], x["env"]),
+    }
+
+
+def is_uri_list(attribute):
+    """Return true if the client attribute `attribute` holds a list of URIs."""
+    return attribute.endswith("_uris")
+
+
+def format_client_attribute(client, attribute):
+    """Return the title and value of `attribute` for `client`."""
+    value = client.get(attribute)
+
+    return "{}: {}".format(
+        client_attributes[attribute],
+        (", ".join(value) if isinstance(value, list) else value) or "<unset>",
+    )
+
+
+def q_client_attribute():
+    return {
+        **required_style,
+        "type": "select",
+        "name": "attribute",
+        "message": "Edit what?",
+        "choices": lambda x: [
+            Choice(format_client_attribute(x["client"], attribute), attribute)
+            for attribute in client_attributes
+        ],
+    }
+
+
+def q_uris():
+    return {
+        **required_style,
+        "default": lambda x: ", ".join(x["client"].get(x["attribute"]) or []),
+        "type": "text",
+        "name": "uris",
+        "message": "New value (comma-separated)",
+        "filter": filter_comma_separated,
+        "when": lambda x: is_uri_list(x["attribute"]),
+        "validate": URIListValidator,
+    }
+
+
+def q_uri():
+    return {
+        **required_style,
+        "default": lambda x: x["client"].get(x["attribute"]) or "",
+        "type": "text",
+        "name": "uri",
+        "message": "New value",
+        "when": lambda x: not is_uri_list(x["attribute"]),
+        "validate": URIValidator,
     }
 
 
