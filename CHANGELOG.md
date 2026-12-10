@@ -1,4 +1,4 @@
-## ?.?.? - Unreleased
+## 7.1.0 - 2026-12-10
 
 * `okdata pubs create-client` now says when keys can be created for a new
   client, if the team isn't pre-approved for the client scope(s).

@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setuptools.setup(
     name="okdata-cli",
-    version="7.0.0",
+    version="7.1.0",
     author="Oslo kommune",
     author_email="dataspeilet@oslo.kommune.no",
     description="CLI access to public services for Oslo kommune",
